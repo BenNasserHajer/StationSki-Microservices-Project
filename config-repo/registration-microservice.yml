@@ -1,0 +1,57 @@
+app:
+  message: "Config du registration-microservice"
+
+# Délais des appels Feign vers skier (latence au-delà de 5 secondes = échec)
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 5000
+
+# Résilience (Retry, Rate Limiter, Circuit Breaker)
+resilience4j:
+  retry:
+    instances:
+      skierService:
+        maxAttempts: 3
+        waitDuration: 500ms
+        ignoreExceptions:
+          - feign.FeignException$NotFound
+          - tn.univ.registration_microservice.services.BusinessException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+          - io.github.resilience4j.ratelimiter.RequestNotPermitted
+  ratelimiter:
+    instances:
+      skierService:
+        limitForPeriod: 5
+        limitRefreshPeriod: 1s
+        timeoutDuration: 0
+  circuitbreaker:
+    instances:
+      skierService:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        ignoreExceptions:
+          - feign.FeignException$NotFound
+          - tn.univ.registration_microservice.services.BusinessException
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+          - io.github.resilience4j.ratelimiter.RequestNotPermitted
+
+# Pour voir l'état des mécanismes dans le navigateur
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,circuitbreakers,retries,ratelimiters
+  health:
+    circuitbreakers:
+      enabled: true

@@ -1,0 +1,88 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: gateway-service
+  config:
+    import: optional:configserver:http://localhost:8888
+  cloud:
+    gateway:
+      routes:
+        # Chaque route a un Circuit Breaker : si le service est arrêté ou trop lent,
+        # la gateway répond tout de suite avec /fallback/<service> (503) au lieu d'une erreur brute.
+        - id: skier-service
+          uri: lb://skier-microservice
+          predicates:
+            - Path=/skier/**,/subscription/**,/piste/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: skierCB
+                fallbackUri: forward:/fallback/skier
+        - id: registration-service
+          uri: lb://registration-microservice
+          predicates:
+            - Path=/registration/**,/planning/**,/course/**,/instructor/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: registrationCB
+                fallbackUri: forward:/fallback/registration
+        - id: payment-service
+          uri: lb://payment-microservice
+          predicates:
+            - Path=/payments/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: paymentCB
+                fallbackUri: forward:/fallback/payment
+        # Documentation Swagger de chaque service, servie par la gateway (/swagger-ui.html)
+        - id: docs-skier
+          uri: lb://skier-microservice
+          predicates:
+            - Path=/docs/skier/**
+          filters:
+            - RewritePath=/docs/skier/(?<segment>.*), /$\{segment}
+        - id: docs-registration
+          uri: lb://registration-microservice
+          predicates:
+            - Path=/docs/registration/**
+          filters:
+            - RewritePath=/docs/registration/(?<segment>.*), /$\{segment}
+        - id: docs-payment
+          uri: lb://payment-microservice
+          predicates:
+            - Path=/docs/payment/**
+          filters:
+            - RewritePath=/docs/payment/(?<segment>.*), /$\{segment}
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:4200"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: skier-microservice
+        url: /docs/skier/v3/api-docs
+      - name: registration-microservice
+        url: /docs/registration/v3/api-docs
+      - name: payment-microservice
+        url: /docs/payment/v3/api-docs
+
+# Sécurité JWT (désactivée par défaut). Activer : APP_SECURITY_ENABLED=true
+# Puis POST /auth/login {"username":"admin","password":"admin"} -> "token", à envoyer dans "Authorization: Bearer <token>"
+app:
+  security:
+    enabled: false
+    username: admin
+    password: admin
+    jwt-secret: stationski-secret-de-developpement-a-changer-32-octets
+    expiration-minutes: 60

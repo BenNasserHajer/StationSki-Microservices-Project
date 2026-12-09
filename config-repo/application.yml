@@ -1,0 +1,24 @@
+# Partagé par TOUS les services
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      probability: 1.0            # envoyer 100 % des traces à Zipkin
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+  metrics:
+    tags:
+      application: ${spring.application.name}   # étiquette utilisée par Grafana
+
+# Si MySQL est arrêté, échouer en 3 s (au lieu de 30 s par défaut) pour répondre vite
+spring:
+  datasource:
+    hikari:
+      connection-timeout: 3000
+
+app:
+  message: "Configuration partagée par tous les services"

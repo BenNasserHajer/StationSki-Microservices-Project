@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          # Dépôt GitHub public qui contient les fichiers de configuration des services
+          uri: https://github.com/BenNasserHajer/config-repo
+          default-label: main
+          clone-on-start: true
+server:
+  port: 8888
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

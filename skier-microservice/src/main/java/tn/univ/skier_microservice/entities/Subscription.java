@@ -1,0 +1,34 @@
+package tn.univ.skier_microservice.entities;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+
+import jakarta.persistence.*;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.experimental.FieldDefaults;
+@Getter
+@Setter
+@ToString
+@AllArgsConstructor
+@NoArgsConstructor
+@FieldDefaults(level=AccessLevel.PRIVATE)
+@Entity
+public class Subscription implements Serializable {
+
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	Long numSub;
+	LocalDate startDate;
+	LocalDate endDate;
+	Float price;
+	// Preserve existing ordinal values (ANNUAL=0, MONTHLY=1, SEMESTRIEL=2).
+	@Enumerated(EnumType.ORDINAL)
+	TypeSubscription typeSub;
+
+}

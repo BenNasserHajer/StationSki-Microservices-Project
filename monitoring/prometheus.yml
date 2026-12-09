@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 5s          # lire les chiffres toutes les 5 secondes
+
+# Dans Docker, chaque service est joignable par son nom de service du docker-compose.yml
+scrape_configs:
+  - job_name: skier-microservice
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["skier-microservice:8082"]
+
+  - job_name: registration-microservice
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["registration-microservice:8081"]
+
+  - job_name: payment-microservice
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["payment-microservice:8083"]
+
+  - job_name: gateway-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["gateway-service:8085"]
