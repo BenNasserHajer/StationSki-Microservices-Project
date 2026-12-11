@@ -20,10 +20,10 @@ services:
       - mysql-data:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
-      interval: 5s
-      timeout: 3s
-      retries: 40
-      start_period: 20s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
     restart: unless-stopped
   phpmyadmin:
     image: phpmyadmin:5
@@ -43,6 +43,7 @@ services:
   axonserver:
     image: axoniq/axonserver
     container_name: axonserver
+    hostname: axonserver
     ports:
       - "8024:8024"            # tableau de bord : http://localhost:8024
       - "8124:8124"
@@ -61,10 +62,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xmx256m"
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8888/actuator/health"]
-      interval: 5s
-      timeout: 3s
-      retries: 40
-      start_period: 20s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
     restart: unless-stopped
 
   eureka-server:
@@ -76,10 +77,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xmx256m"
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8761/actuator/health"]
-      interval: 5s
-      timeout: 3s
-      retries: 40
-      start_period: 20s
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
     restart: unless-stopped
 
   # ---------- Microservices ----------
@@ -106,10 +107,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8082/actuator/health/liveness"]
-      interval: 15s
-      timeout: 5s
+      interval: 30s
+      timeout: 10s
       retries: 5
-      start_period: 120s
+      start_period: 300s
     labels:
       - "autoheal=true"             # autoheal redémarre ce conteneur s'il devient "unhealthy"
     restart: unless-stopped
@@ -140,10 +141,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8082/actuator/health/liveness"]
-      interval: 15s
-      timeout: 5s
+      interval: 30s
+      timeout: 10s
       retries: 5
-      start_period: 120s
+      start_period: 300s
     labels:
       - "autoheal=true"             # autoheal redémarre ce conteneur s'il devient "unhealthy"
     restart: unless-stopped
@@ -170,10 +171,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8081/actuator/health/liveness"]
-      interval: 15s
-      timeout: 5s
+      interval: 30s
+      timeout: 10s
       retries: 5
-      start_period: 120s
+      start_period: 300s
     labels:
       - "autoheal=true"             # autoheal redémarre ce conteneur s'il devient "unhealthy"
     restart: unless-stopped
@@ -203,10 +204,10 @@ services:
         condition: service_started
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8083/actuator/health/liveness"]
-      interval: 15s
-      timeout: 5s
+      interval: 30s
+      timeout: 10s
       retries: 5
-      start_period: 120s
+      start_period: 300s
     labels:
       - "autoheal=true"             # autoheal redémarre ce conteneur s'il devient "unhealthy"
     restart: unless-stopped
@@ -231,10 +232,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8085/actuator/health/liveness"]
-      interval: 15s
-      timeout: 5s
+      interval: 30s
+      timeout: 10s
       retries: 5
-      start_period: 120s
+      start_period: 300s
     labels:
       - "autoheal=true"             # autoheal redémarre ce conteneur s'il devient "unhealthy"
     restart: unless-stopped
@@ -256,6 +257,7 @@ services:
     container_name: autoheal
     environment:
       AUTOHEAL_CONTAINER_LABEL: autoheal
+      AUTOHEAL_START_PERIOD: "300"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     restart: unless-stopped
