@@ -30,6 +30,6 @@ public class PaymentQueryController {
     @GetMapping("/skier/{skierId}")
     public List<PaymentView> bySkier(@PathVariable Long skierId) {
         return queryGateway.query(new GetPaymentsBySkierQuery(skierId),
-                ResponseTypes.multipleInstancesOf(PaymentView.class)).join();
+                ResponseTypes.instanceOf(PaymentViewList.class)).join().payments();
     }
 }

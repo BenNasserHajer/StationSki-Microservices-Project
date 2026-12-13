@@ -1,16 +1,17 @@
 package tn.univ.payment_microservice.cqrs;
 
 import lombok.RequiredArgsConstructor;
+import org.axonframework.config.ProcessingGroup;
 import org.axonframework.eventhandling.EventHandler;
 import org.axonframework.queryhandling.QueryHandler;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.NoSuchElementException;
 
 /** PROJECTEUR : écoute les événements pour remplir la table de lecture, et répond aux requêtes. */
 @Component
 @RequiredArgsConstructor
+@ProcessingGroup("payment-view")
 public class PaymentViewProjection {
 
     private final PaymentViewRepository repository;
@@ -36,7 +37,7 @@ public class PaymentViewProjection {
     }
 
     @QueryHandler
-    public List<PaymentView> handle(GetPaymentsBySkierQuery query) {
-        return repository.findBySkierId(query.skierId());
+    public PaymentViewList handle(GetPaymentsBySkierQuery query) {
+        return new PaymentViewList(repository.findBySkierId(query.skierId()));
     }
 }

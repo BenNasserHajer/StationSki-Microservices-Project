@@ -33,3 +33,7 @@ axon:
     general: jackson
     events: jackson
     messages: jackson
+  eventhandling:
+    processors:
+      payment-view:
+        mode: subscribing

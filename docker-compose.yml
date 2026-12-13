@@ -305,6 +305,22 @@ services:
     volumes:
       - sonar-data:/opt/sonarqube/data
       - sonar-extensions:/opt/sonarqube/extensions
+      
+  test-dashboard:
+    build: ./test-dashboard
+    container_name: test-dashboard
+    ports:
+      - "8090:8090"
+    environment:
+      GATEWAY_URL: http://gateway-service:8085
+      EUREKA_URL: http://eureka-server:8761
+      AUTO_RUN_MINUTES: "0"          # ex. "5" = lance les tests automatiquement toutes les 5 minutes
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # pour arrêter/démarrer Skier (simulation de panne)
+    depends_on:
+      gateway-service:
+        condition: service_started
+    restart: unless-stopped
 
 volumes:
   mysql-data:

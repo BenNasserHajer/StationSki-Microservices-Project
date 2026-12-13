@@ -30,10 +30,12 @@ public class ApiExceptionHandler {
         return error(ex.getStatus(), ex.getMessage(), request);
     }
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
-            MissingServletRequestParameterException.class, IllegalArgumentException.class, java.time.DateTimeException.class})
-    public ResponseEntity<ErrorResponse> invalid(Exception ex, HttpServletRequest request) {
-        return error(HttpStatus.BAD_REQUEST, "Requête invalide : vérifier les champs requis, les types et les dates ISO", request);
-    }
+        MissingServletRequestParameterException.class, IllegalArgumentException.class, java.time.DateTimeException.class})
+public ResponseEntity<ErrorResponse> invalid(Exception ex, HttpServletRequest request) {
+    org.slf4j.LoggerFactory.getLogger(ApiExceptionHandler.class)
+            .error("Erreur 400 sur {}", request.getRequestURI(), ex);
+    return error(HttpStatus.BAD_REQUEST, "Requête invalide : vérifier les champs requis, les types et les dates ISO", request);
+}
     @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
     public ResponseEntity<ErrorResponse> conflict(Exception ex, HttpServletRequest request) {
         return error(HttpStatus.CONFLICT, "Conflit de données ou opération concurrente ; vérifier les associations et réessayer", request);
